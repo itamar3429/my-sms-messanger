@@ -1,0 +1,23 @@
+development:
+  clients:
+    default:
+      uri: <%= ENV.fetch("MONGODB_URI", "mongodb://localhost:27017/city_hive_development") %>
+      options:
+        server_selection_timeout: 5
+
+test:
+  clients:
+    default:
+      uri: <%= ENV.fetch("MONGODB_TEST_URI", "mongodb://localhost:27017/city_hive_test") %>
+      options:
+        read:
+          mode: :primary
+        max_pool_size: 1
+        server_selection_timeout: 5
+
+production:
+  clients:
+    default:
+      uri: <%= ENV.fetch("MONGODB_URI", nil) %>
+      options:
+        server_selection_timeout: 5

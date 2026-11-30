@@ -1,0 +1,6 @@
+#!/bin/bash -e
+
+bundle check > /dev/null || bundle install
+rm -f tmp/pids/server.pid
+
+exec "${@}"
