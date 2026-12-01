@@ -1,0 +1,15 @@
+@if (store.sendError(); as error) {
+  <p class="error" role="alert">{{ error }}</p>
+}
+<form (ngSubmit)="send()">
+  <textarea
+    [formControl]="body"
+    rows="1"
+    placeholder="Text message"
+    aria-label="Message"
+    (keydown.enter)="send($event)"
+  ></textarea>
+  <button mat-icon-button type="submit" aria-label="Send" [disabled]="body.invalid || store.sending()">
+    <mat-icon>send</mat-icon>
+  </button>
+</form>

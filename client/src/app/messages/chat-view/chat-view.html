@@ -7,6 +7,7 @@
     <mat-progress-bar mode="indeterminate" />
   }
   <app-message-list [messages]="store.messages()" />
+  <app-message-composer [phoneNumber]="phoneNumber" />
 } @else {
   <app-empty-chat />
 }
