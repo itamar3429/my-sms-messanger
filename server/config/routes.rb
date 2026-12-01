@@ -6,6 +6,13 @@ Rails.application.routes.draw do
   get "up" => "rails/health#show", as: :rails_health_check
   get "health" => "health#show"
 
+  devise_for :users, path: "auth", defaults: { format: :json }
+  get "auth/me" => "users#show", defaults: { format: :json }
+
+  resources :messages, only: [ :index, :create ], defaults: { format: :json } do
+    get :phone_numbers, on: :collection
+  end
+
   # Defines the root path route ("/")
   # root "posts#index"
 end

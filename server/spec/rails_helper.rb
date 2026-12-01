@@ -55,6 +55,7 @@ RSpec.configure do |config|
   # Filter lines from Rails gems in backtraces.
   config.filter_rails_from_backtrace!
   config.before { Mongoid.purge! }
+  config.before { allow(Twilio::REST::Client).to receive(:new).and_raise("Twilio must be stubbed in specs") }
   # arbitrary gems may also be filtered via:
   # config.filter_gems_from_backtrace("gem name")
 end
