@@ -6,7 +6,6 @@ import { tapResponse } from '@ngrx/operators';
 import { patchState, signalStore, withComputed, withHooks, withMethods, withProps, withState } from '@ngrx/signals';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { EMPTY, firstValueFrom, map, pipe, switchMap, tap } from 'rxjs';
-import { environment } from '../../environments/environment';
 import { apiErrorMessage } from '../core/api-error-message';
 import { Message, MessageDraft } from './message';
 
@@ -30,7 +29,7 @@ const initialState: MessagesState = {
   sendError: null,
 };
 
-const messagesUrl = `${environment.apiUrl}/messages`;
+const messagesUrl = `${API_URL}/messages`;
 
 export const MessagesStore = signalStore(
   withState(initialState),

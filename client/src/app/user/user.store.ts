@@ -3,7 +3,6 @@ import { computed, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { patchState, signalStore, withComputed, withMethods, withState } from '@ngrx/signals';
 import { firstValueFrom } from 'rxjs';
-import { environment } from '../../environments/environment';
 import { apiErrorMessage } from '../core/api-error-message';
 import { Credentials, User } from './user';
 
@@ -13,7 +12,7 @@ interface UserState {
   error: string | null;
 }
 
-const authUrl = `${environment.apiUrl}/auth`;
+const authUrl = `${API_URL}/auth`;
 
 export const UserStore = signalStore(
   { providedIn: 'root' },

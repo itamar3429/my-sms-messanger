@@ -2,6 +2,7 @@
 Thumbs.db
 .env
 server.env
+client.env
 *.log
 
 .idea/
