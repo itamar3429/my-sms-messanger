@@ -30,13 +30,13 @@ RSpec.describe "Messages", type: :request do
       expect(sender).not_to have_received(:send_sms)
     end
 
-    it "marks the message as failed when Twilio raises" do
-      allow(sender).to receive(:send_sms).and_raise(Twilio::REST::TwilioError, "Twilio is down")
+    it "marks the message as failed when the SMS is not delivered" do
+      allow(sender).to receive(:send_sms).and_raise(SmsDeliveryError)
 
       post "/messages", params: { message: { phone_number: "+18777804236", body: "Hello" } }, as: :json
 
       expect(response).to have_http_status(:bad_gateway)
-      expect(response.parsed_body["error"]).to eq("Twilio is down")
+      expect(response.parsed_body["error"]).to eq("Failed to send the SMS message")
       expect(response.parsed_body["message"]["status"]).to eq("failed")
       expect(user.messages.sole.status).to eq("failed")
     end

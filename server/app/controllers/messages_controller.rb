@@ -18,7 +18,7 @@ class MessagesController < ApplicationController
     twilio_message = TwilioSmsSender.new.send_sms(to: message.phone_number, body: message.body)
     message.update!(status: "sent", twilio_sid: twilio_message.sid)
     render json: message, status: :created
-  rescue Twilio::REST::TwilioError => error
+  rescue SmsDeliveryError => error
     message.update!(status: "failed")
     render json: { error: error.message, message: message }, status: :bad_gateway
   end
