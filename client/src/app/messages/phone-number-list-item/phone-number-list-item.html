@@ -1,4 +1,7 @@
 <button type="button" [class.active]="active()" [attr.aria-current]="active()" (click)="selected.emit()">
   <mat-icon class="avatar">person</mat-icon>
   <span>{{ phoneNumber() }}</span>
+  @if (unread()) {
+    <span class="unread">New</span>
+  }
 </button>

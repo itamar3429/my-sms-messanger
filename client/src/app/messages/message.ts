@@ -10,6 +10,11 @@ export interface Message {
   updated_at: string;
 }
 
+export interface MessageCableEvent {
+  type: 'new_message' | 'message_update';
+  message: Message;
+}
+
 export interface MessageDraft {
   phone_number: string;
   body: string;

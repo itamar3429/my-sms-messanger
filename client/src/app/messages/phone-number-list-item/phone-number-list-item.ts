@@ -11,5 +11,6 @@ import { MatIconModule } from '@angular/material/icon';
 export class PhoneNumberListItem {
   readonly phoneNumber = input.required<string>();
   readonly active = input(false);
+  readonly unread = input(false);
   readonly selected = output();
 }

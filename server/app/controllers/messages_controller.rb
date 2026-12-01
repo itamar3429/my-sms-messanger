@@ -8,7 +8,12 @@ class MessagesController < ApplicationController
   end
 
   def phone_numbers
-    render json: current_user.messages.distinct(:phone_number)
+    groups = Message.collection.aggregate([
+      { "$match" => { user_id: current_user.id } },
+      { "$group" => { _id: "$phone_number", updated_at: { "$max" => "$updated_at" } } },
+      { "$sort" => { updated_at: -1 } }
+    ])
+    render json: groups.map { |group| group["_id"] }
   end
 
   def create

@@ -61,12 +61,12 @@ RSpec.describe "Messages", type: :request do
       expect(response.parsed_body.pluck("body")).to eq([ "First" ])
     end
 
-    it "lists the distinct phone numbers the current user contacted" do
-      user.messages.create!(phone_number: "+18777804236", body: "Third")
+    it "lists the distinct phone numbers the current user contacted, most recent first" do
+      user.messages.create!(phone_number: "+18777804236", body: "Third", updated_at: 1.minute.from_now)
 
       get "/messages/phone_numbers"
 
-      expect(response.parsed_body).to contain_exactly("+18777804236", "+14155552671")
+      expect(response.parsed_body).to eq([ "+18777804236", "+14155552671" ])
     end
   end
 

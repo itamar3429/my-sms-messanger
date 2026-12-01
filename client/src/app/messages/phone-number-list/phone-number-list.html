@@ -2,6 +2,7 @@
   <app-phone-number-list-item
     [phoneNumber]="phoneNumber"
     [active]="phoneNumber === store.selectedPhoneNumber()"
+    [unread]="store.unreadPhoneNumbers().includes(phoneNumber)"
     (selected)="store.selectPhoneNumber(phoneNumber)"
   />
 } @empty {

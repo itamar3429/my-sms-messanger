@@ -13,6 +13,11 @@ Rails.application.routes.draw do
     get :phone_numbers, on: :collection
   end
 
+  scope "webhooks/twilio", controller: "twilio_webhooks", as: "twilio" do
+    post :message_status
+    post :incoming_message
+  end
+
   # Defines the root path route ("/")
   # root "posts#index"
 end

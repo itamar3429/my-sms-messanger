@@ -21,4 +21,8 @@ class Message
   def phone_number=(raw)
     super(PhoneNumber.normalize(raw))
   end
+
+  def broadcast(type)
+    MessagesChannel.broadcast_to(user, type: type, message: as_json)
+  end
 end

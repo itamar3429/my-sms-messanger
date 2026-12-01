@@ -7,10 +7,12 @@ import { patchState, signalStore, withComputed, withHooks, withMethods, withProp
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
 import { EMPTY, firstValueFrom, map, pipe, switchMap, tap } from 'rxjs';
 import { apiErrorMessage } from '../core/api-error-message';
-import { Message, MessageDraft } from './message';
+import { CABLE_CONSUMER } from '../core/cable-consumer';
+import { Message, MessageCableEvent, MessageDraft } from './message';
 
 interface MessagesState {
   phoneNumbers: string[];
+  unreadPhoneNumbers: string[];
   messages: Message[];
   searchTerm: string;
   loadingMessages: boolean;
@@ -21,6 +23,7 @@ interface MessagesState {
 
 const initialState: MessagesState = {
   phoneNumbers: [],
+  unreadPhoneNumbers: [],
   messages: [],
   searchTerm: '',
   loadingMessages: false,
@@ -31,6 +34,10 @@ const initialState: MessagesState = {
 
 const messagesUrl = `${API_URL}/messages`;
 
+function withPhoneNumberOnTop(phoneNumbers: string[], phoneNumber: string): string[] {
+  return [phoneNumber, ...phoneNumbers.filter((existing) => existing !== phoneNumber)];
+}
+
 export const MessagesStore = signalStore(
   withState(initialState),
   withProps(() => ({
@@ -39,6 +46,7 @@ export const MessagesStore = signalStore(
     }),
     _http: inject(HttpClient),
     _router: inject(Router),
+    _cable: inject(CABLE_CONSUMER),
   })),
   withComputed(({ phoneNumbers, searchTerm }) => ({
     filteredPhoneNumbers: computed(() => phoneNumbers().filter((phoneNumber) => phoneNumber.includes(searchTerm().trim()))),
@@ -58,7 +66,14 @@ export const MessagesStore = signalStore(
     ),
     loadMessages: rxMethod<string | null>(
       pipe(
-        tap((phoneNumber) => patchState(store, { messages: [], loadingMessages: phoneNumber !== null, error: null })),
+        tap((phoneNumber) =>
+          patchState(store, {
+            messages: [],
+            loadingMessages: phoneNumber !== null,
+            error: null,
+            unreadPhoneNumbers: store.unreadPhoneNumbers().filter((unread) => unread !== phoneNumber),
+          }),
+        ),
         switchMap((phoneNumber) =>
           phoneNumber
             ? _http.get<Message[]>(messagesUrl, { params: { phone_number: phoneNumber } }).pipe(
@@ -109,18 +124,39 @@ export const MessagesStore = signalStore(
       const inSelectedChat = message && message.phone_number === store.selectedPhoneNumber();
       patchState(store, { sending: false, messages: inSelectedChat ? [message, ...messages] : messages });
       if (!message) return false;
-      const phoneNumbers = store.phoneNumbers();
-      if (!phoneNumbers.includes(message.phone_number)) {
-        patchState(store, { phoneNumbers: [message.phone_number, ...phoneNumbers] });
-      }
+      patchState(store, { phoneNumbers: withPhoneNumberOnTop(store.phoneNumbers(), message.phone_number) });
       if (!inSelectedChat) await store.selectPhoneNumber(message.phone_number);
       return true;
     },
-  })),
-  withHooks({
-    onInit(store) {
-      store.loadPhoneNumbers();
-      store.loadMessages(store.selectedPhoneNumber);
+    _receive({ type, message }: MessageCableEvent): void {
+      patchState(store, { phoneNumbers: withPhoneNumberOnTop(store.phoneNumbers(), message.phone_number) });
+      if (message.phone_number !== store.selectedPhoneNumber()) {
+        if (type === 'new_message') {
+          patchState(store, { unreadPhoneNumbers: withPhoneNumberOnTop(store.unreadPhoneNumbers(), message.phone_number) });
+        }
+        return;
+      }
+      patchState(store, {
+        messages:
+          type === 'new_message'
+            ? [message, ...store.messages()]
+            : store.messages().map((existing) => (existing._id === message._id ? message : existing)),
+      });
     },
+  })),
+  withHooks((store) => {
+    const subscription = store._cable.subscriptions.create('MessagesChannel', {
+      received: (event: MessageCableEvent) => store._receive(event),
+    });
+    return {
+      onInit() {
+        store.loadPhoneNumbers();
+        store.loadMessages(store.selectedPhoneNumber);
+      },
+      onDestroy() {
+        subscription.unsubscribe();
+        store._cable.disconnect();
+      },
+    };
   }),
 );

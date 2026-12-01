@@ -11,7 +11,7 @@ require "action_controller/railtie"
 # require "action_mailbox/engine"
 # require "action_text/engine"
 require "action_view/railtie"
-# require "action_cable/engine"
+require "action_cable/engine"
 # require "rails/test_unit/railtie"
 
 # Require the gems listed in Gemfile, including any gems
@@ -44,5 +44,7 @@ module Server
     config.session_store :cookie_store, key: "_city_hive_session", same_site: :lax, secure: Rails.env.production?
     config.middleware.use ActionDispatch::Cookies
     config.middleware.use config.session_store, config.session_options
+
+    config.action_cable.allowed_request_origins = [ ENV.fetch("CLIENT_ORIGIN", "http://localhost:4200") ]
   end
 end
