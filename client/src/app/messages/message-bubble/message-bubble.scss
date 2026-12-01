@@ -1,29 +1,40 @@
 :host {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 4px;
   align-self: flex-start;
   max-width: 70%;
+}
+
+:host(.sent) {
+  align-items: flex-end;
+  align-self: flex-end;
+}
+
+.meta {
+  display: flex;
+  gap: 8px;
+  padding-inline: 4px;
+  font: var(--mat-sys-label-small);
+  color: var(--mat-sys-on-surface-variant);
+}
+
+.failed {
+  color: var(--mat-sys-error);
+}
+
+.bubble {
+  margin: 0;
   padding: 8px 14px;
   border-radius: 18px;
   background: #e9e9eb;
   color: #000;
-}
-
-:host(.sent) {
-  align-self: flex-end;
-  background: #0a7cff;
-  color: #fff;
-}
-
-p {
-  margin: 0;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
 
-time,
-.failed {
-  font: var(--mat-sys-label-small);
-  opacity: 0.8;
+:host(.sent) .bubble {
+  background: #0a7cff;
+  color: #fff;
 }
