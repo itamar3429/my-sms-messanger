@@ -26,4 +26,14 @@ describe('MessageBubble', () => {
   it('shows received messages as received', () => {
     expect(render('received').classList).not.toContain('sent');
   });
+
+  it.each([
+    ['pending', 'schedule'],
+    ['failed', 'error'],
+    ['sent', 'check'],
+    ['delivered', 'done_all'],
+    ['received', undefined],
+  ] as const)('shows the %s status icon', (status, icon) => {
+    expect(render(status).querySelector('mat-icon')?.textContent?.trim()).toBe(icon);
+  });
 });

@@ -49,4 +49,45 @@ describe('MessagesStore', () => {
     expect(store.phoneNumbers()).toEqual([phoneNumber, '+14155552671']);
     expect(store.selectedPhoneNumber()).toBe(phoneNumber);
   });
+
+  it('shows a pending message in the selected chat and replaces it with the response', async () => {
+    await TestBed.inject(Router).navigate([], { queryParams: { phone: phoneNumber } });
+    TestBed.tick();
+    http.expectOne('http://localhost:3000/messages?phone_number=%2B18777804236').flush([]);
+
+    const sent = store.sendMessage({ phone_number: phoneNumber, body: 'Hello' });
+    expect(store.messages().map(({ body, status }) => ({ body, status }))).toEqual([{ body: 'Hello', status: 'pending' }]);
+
+    http.expectOne('http://localhost:3000/messages').flush(message);
+    await sent;
+    expect(store.messages()).toEqual([message]);
+    http.verify();
+  });
+
+  it('removes the pending message and keeps the error when nothing was saved', async () => {
+    await TestBed.inject(Router).navigate([], { queryParams: { phone: phoneNumber } });
+    TestBed.tick();
+    http.expectOne('http://localhost:3000/messages?phone_number=%2B18777804236').flush([]);
+
+    const sent = store.sendMessage({ phone_number: phoneNumber, body: 'Hello' });
+    http
+      .expectOne('http://localhost:3000/messages')
+      .flush({ errors: { phone_number: ['is invalid'] } }, { status: 422, statusText: 'Unprocessable Content' });
+
+    expect(await sent).toBe(false);
+    expect(store.messages()).toEqual([]);
+    expect(store.sendError()).toBe('phone number is invalid');
+  });
+
+  it('opens the chat of a message that failed to send and keeps the error', async () => {
+    const sent = store.sendMessage({ phone_number: phoneNumber, body: 'Hello' });
+
+    http
+      .expectOne('http://localhost:3000/messages')
+      .flush({ error: 'Twilio is down', message: { ...message, status: 'failed' } }, { status: 502, statusText: 'Bad Gateway' });
+
+    expect(await sent).toBe(true);
+    expect(store.selectedPhoneNumber()).toBe(phoneNumber);
+    expect(store.sendError()).toBe('Twilio is down');
+  });
 });

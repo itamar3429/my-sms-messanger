@@ -20,7 +20,7 @@ class MessagesController < ApplicationController
     render json: message, status: :created
   rescue Twilio::REST::TwilioError => error
     message.update!(status: "failed")
-    render json: { error: error.message }, status: :bad_gateway
+    render json: { error: error.message, message: message }, status: :bad_gateway
   end
 
   private

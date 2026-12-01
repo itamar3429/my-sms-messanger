@@ -37,6 +37,7 @@ RSpec.describe "Messages", type: :request do
 
       expect(response).to have_http_status(:bad_gateway)
       expect(response.parsed_body["error"]).to eq("Twilio is down")
+      expect(response.parsed_body["message"]["status"]).to eq("failed")
       expect(user.messages.sole.status).to eq("failed")
     end
   end
