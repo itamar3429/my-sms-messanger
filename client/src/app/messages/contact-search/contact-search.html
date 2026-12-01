@@ -1,0 +1,12 @@
+<mat-form-field appearance="outline" subscriptSizing="dynamic">
+  <mat-icon matPrefix>search</mat-icon>
+  <input
+    matInput
+    type="search"
+    placeholder="Search numbers"
+    aria-label="Search numbers"
+    [value]="store.searchTerm()"
+    (input)="store.setSearchTerm(search.value)"
+    #search
+  />
+</mat-form-field>

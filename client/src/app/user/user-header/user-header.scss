@@ -1,0 +1,12 @@
+mat-toolbar {
+  gap: 16px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+}
+
+.title {
+  flex: 1;
+}
+
+.name {
+  font: var(--mat-sys-body-medium);
+}

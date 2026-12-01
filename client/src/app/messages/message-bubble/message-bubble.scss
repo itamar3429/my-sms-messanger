@@ -1,0 +1,29 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-self: flex-start;
+  max-width: 70%;
+  padding: 8px 14px;
+  border-radius: 18px;
+  background: #e9e9eb;
+  color: #000;
+}
+
+:host(.sent) {
+  align-self: flex-end;
+  background: #0a7cff;
+  color: #fff;
+}
+
+p {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+time,
+.failed {
+  font: var(--mat-sys-label-small);
+  opacity: 0.8;
+}

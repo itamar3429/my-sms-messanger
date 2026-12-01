@@ -1,0 +1,24 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+header {
+  padding: 16px 24px;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  font: var(--mat-sys-title-medium);
+}
+
+app-message-list,
+app-empty-chat {
+  flex: 1;
+  min-height: 0;
+}
+
+.error {
+  margin: 0;
+  padding: 8px 24px;
+  color: var(--mat-sys-on-error-container);
+  background: var(--mat-sys-error-container);
+}

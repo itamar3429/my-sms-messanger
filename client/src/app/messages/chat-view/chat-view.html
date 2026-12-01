@@ -1,0 +1,12 @@
+@if (store.error(); as error) {
+  <p class="error" role="alert">{{ error }}</p>
+}
+@if (store.selectedPhoneNumber(); as phoneNumber) {
+  <header>{{ phoneNumber }}</header>
+  @if (store.loadingMessages()) {
+    <mat-progress-bar mode="indeterminate" />
+  }
+  <app-message-list [messages]="store.messages()" />
+} @else {
+  <app-empty-chat />
+}

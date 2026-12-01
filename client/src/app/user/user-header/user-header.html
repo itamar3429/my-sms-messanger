@@ -1,0 +1,5 @@
+<mat-toolbar>
+  <span class="title">MySMS</span>
+  <span class="name">{{ userStore.user()?.name }}</span>
+  <button mat-button type="button" (click)="userStore.logout()">Log out</button>
+</mat-toolbar>

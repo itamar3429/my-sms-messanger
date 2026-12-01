@@ -1,0 +1,9 @@
+@for (phoneNumber of store.filteredPhoneNumbers(); track phoneNumber) {
+  <app-phone-number-list-item
+    [phoneNumber]="phoneNumber"
+    [active]="phoneNumber === store.selectedPhoneNumber()"
+    (selected)="store.selectPhoneNumber(phoneNumber)"
+  />
+} @empty {
+  <p class="empty">No conversations</p>
+}
