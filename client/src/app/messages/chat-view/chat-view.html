@@ -2,7 +2,12 @@
   <p class="error" role="alert">{{ error }}</p>
 }
 @if (store.selectedPhoneNumber(); as phoneNumber) {
-  <header>{{ phoneNumber }}</header>
+  <header>
+    <button mat-icon-button type="button" class="back" aria-label="Back to conversations" (click)="store.clearSelection()">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    {{ phoneNumber }}
+  </header>
   @if (store.loadingMessages()) {
     <mat-progress-bar mode="indeterminate" />
   }

@@ -90,6 +90,9 @@ export const MessagesStore = signalStore(
     selectPhoneNumber(phoneNumber: string): Promise<boolean> {
       return _router.navigate([], { queryParams: { phone: phoneNumber }, queryParamsHandling: 'merge' });
     },
+    clearSelection(): Promise<boolean> {
+      return _router.navigate([], { queryParams: { phone: null }, queryParamsHandling: 'merge' });
+    },
     setSearchTerm(searchTerm: string): void {
       patchState(store, { searchTerm });
     },

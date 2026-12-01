@@ -1,3 +1,5 @@
+@use '../../../breakpoints' as *;
+
 :host {
   display: flex;
   flex-direction: column;
@@ -43,4 +45,21 @@ app-contact-search {
 app-chat-view {
   flex: 1;
   min-width: 0;
+}
+
+@media #{$small-screen} {
+  aside {
+    flex: 1;
+    width: auto;
+    border-right: 0;
+  }
+
+  app-chat-view,
+  :host(.chat-open) aside {
+    display: none;
+  }
+
+  :host(.chat-open) app-chat-view {
+    display: flex;
+  }
 }
