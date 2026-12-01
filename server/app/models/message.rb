@@ -2,7 +2,7 @@ class Message
   include Mongoid::Document
   include Mongoid::Timestamps
 
-  STATUSES = %w[pending sent delivered failed].freeze
+  STATUSES = %w[pending sent delivered failed received].freeze
 
   belongs_to :user
 
