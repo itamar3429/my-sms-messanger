@@ -30,6 +30,15 @@ RSpec.describe "Messages", type: :request do
       expect(sender).not_to have_received(:send_sms)
     end
 
+    it "rejects a message body over the length limit without calling Twilio" do
+      allow(sender).to receive(:send_sms)
+
+      post "/messages", params: { message: { phone_number: "+18777804236", body: "a" * (Message::BODY_MAX_LENGTH + 1) } }, as: :json
+
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(sender).not_to have_received(:send_sms)
+    end
+
     it "marks the message as failed when the SMS is not delivered" do
       allow(sender).to receive(:send_sms).and_raise(SmsDeliveryError)
 

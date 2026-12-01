@@ -13,3 +13,4 @@
     <mat-icon>send</mat-icon>
   </button>
 </form>
+<p class="counter" [class.over]="body.hasError('maxlength')">{{ body.value.length }}/{{ maxLength }}</p>

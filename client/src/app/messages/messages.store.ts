@@ -19,6 +19,7 @@ interface MessagesState {
   sending: boolean;
   error: string | null;
   sendError: string | null;
+  dialogSendError: string | null;
 }
 
 const initialState: MessagesState = {
@@ -30,6 +31,7 @@ const initialState: MessagesState = {
   sending: false,
   error: null,
   sendError: null,
+  dialogSendError: null,
 };
 
 const messagesUrl = `${API_URL}/messages`;
@@ -71,6 +73,7 @@ export const MessagesStore = signalStore(
             messages: [],
             loadingMessages: phoneNumber !== null,
             error: null,
+            sendError: null,
             unreadPhoneNumbers: store.unreadPhoneNumbers().filter((unread) => unread !== phoneNumber),
           }),
         ),
@@ -96,12 +99,12 @@ export const MessagesStore = signalStore(
     setSearchTerm(searchTerm: string): void {
       patchState(store, { searchTerm });
     },
-    clearSendError(): void {
-      patchState(store, { sendError: null });
+    clearDialogSendError(): void {
+      patchState(store, { dialogSendError: null });
     },
   })),
   withMethods(({ _http, ...store }) => ({
-    async sendMessage(draft: MessageDraft): Promise<boolean> {
+    async sendMessage(draft: MessageDraft, source: 'chat' | 'dialog' = 'chat'): Promise<boolean> {
       const now = new Date().toISOString();
       const pendingMessage: Message = {
         ...draft,
@@ -114,12 +117,13 @@ export const MessagesStore = signalStore(
       const showsPending = draft.phone_number === store.selectedPhoneNumber();
       patchState(store, {
         sending: true,
-        sendError: null,
+        ...(source === 'chat' ? { error: null, sendError: null } : { dialogSendError: null }),
         messages: showsPending ? [pendingMessage, ...store.messages()] : store.messages(),
       });
       const message = await firstValueFrom(_http.post<Message>(messagesUrl, { message: draft })).catch(
         (response: HttpErrorResponse): Message | undefined => {
-          patchState(store, { sendError: apiErrorMessage(response) });
+          const error = apiErrorMessage(response);
+          patchState(store, source === 'chat' ? { sendError: error } : { dialogSendError: error });
           return response.error?.message;
         },
       );

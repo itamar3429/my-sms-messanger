@@ -28,6 +28,17 @@ textarea {
   }
 }
 
+.counter {
+  margin: 4px 56px 0 0;
+  text-align: right;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-small);
+
+  &.over {
+    color: var(--mat-sys-error);
+  }
+}
+
 .error {
   margin: 0 0 8px;
   color: var(--mat-sys-error);

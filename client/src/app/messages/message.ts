@@ -1,3 +1,5 @@
+export const MESSAGE_BODY_MAX_LENGTH = 250;
+
 export type MessageStatus = 'pending' | 'sent' | 'delivered' | 'failed' | 'received';
 
 export interface Message {

@@ -8,12 +8,14 @@
     <mat-form-field>
       <mat-label>Message</mat-label>
       <textarea matInput formControlName="body" rows="4"></textarea>
+      <mat-hint align="end">{{ form.controls.body.value.length }}/{{ maxLength }}</mat-hint>
     </mat-form-field>
-    @if (store.sendError(); as error) {
+    @if (store.dialogSendError(); as error) {
       <p class="error" role="alert">{{ error }}</p>
     }
   </mat-dialog-content>
   <mat-dialog-actions align="end">
+    <button mat-button type="button" (click)="form.reset()">Clear</button>
     <button mat-button type="button" mat-dialog-close>Cancel</button>
     <button mat-flat-button type="submit" [disabled]="form.invalid || store.sending()">Send</button>
   </mat-dialog-actions>

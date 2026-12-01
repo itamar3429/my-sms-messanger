@@ -28,6 +28,11 @@ app-empty-chat {
   background: var(--mat-sys-error-container);
 }
 
+.count {
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+}
+
 .back {
   display: none;
 }

@@ -7,6 +7,7 @@
       <mat-icon>arrow_back</mat-icon>
     </button>
     {{ phoneNumber }}
+    <span class="count">{{ store.messages().length }} {{ store.messages().length === 1 ? 'message' : 'messages' }}</span>
   </header>
   @if (store.loadingMessages()) {
     <mat-progress-bar mode="indeterminate" />

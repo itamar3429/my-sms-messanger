@@ -3,6 +3,7 @@ class Message
   include Mongoid::Timestamps
 
   STATUSES = %w[pending sent delivered failed received].freeze
+  BODY_MAX_LENGTH = 250
 
   belongs_to :user
 
@@ -13,6 +14,7 @@ class Message
 
   validates :phone_number, presence: { message: "is invalid" }
   validates :body, presence: true
+  validates :body, length: { maximum: BODY_MAX_LENGTH }, unless: -> { status == "received" }
   validates :status, inclusion: { in: STATUSES }
 
   index({ user_id: 1, created_at: -1 })

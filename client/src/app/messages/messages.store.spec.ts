@@ -108,6 +108,38 @@ describe('MessagesStore', () => {
     expect(store.sendError()).toBe('Twilio is down');
   });
 
+  it('keeps a send error from the dialog out of the chat', async () => {
+    const sent = store.sendMessage({ phone_number: 'invalid', body: 'Hello' }, 'dialog');
+    http
+      .expectOne('http://localhost:3000/messages')
+      .flush({ errors: { phone_number: ['is invalid'] } }, { status: 422, statusText: 'Unprocessable Content' });
+    await sent;
+
+    expect(store.dialogSendError()).toBe('phone number is invalid');
+    expect(store.sendError()).toBeNull();
+  });
+
+  it('clears the send error when the selected phone number changes', async () => {
+    const failed = store.sendMessage({ phone_number: phoneNumber, body: 'Hello' });
+    http.expectOne('http://localhost:3000/messages').flush({ error: 'Twilio is down' }, { status: 502, statusText: 'Bad Gateway' });
+    await failed;
+
+    await store.selectPhoneNumber('+14155552671');
+    TestBed.tick();
+
+    expect(store.sendError()).toBeNull();
+  });
+
+  it('clears the send error when a new send starts', async () => {
+    const failed = store.sendMessage({ phone_number: phoneNumber, body: 'Hello' });
+    http.expectOne('http://localhost:3000/messages').flush({ error: 'Twilio is down' }, { status: 502, statusText: 'Bad Gateway' });
+    await failed;
+
+    store.sendMessage({ phone_number: phoneNumber, body: 'Hello again' });
+
+    expect(store.sendError()).toBeNull();
+  });
+
   it('adds an incoming message to the selected chat and moves its number to the top', async () => {
     await TestBed.inject(Router).navigate([], { queryParams: { phone: phoneNumber } });
     TestBed.tick();
