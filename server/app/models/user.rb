@@ -8,6 +8,13 @@ class User
 
   field :email, type: String, default: ""
   field :encrypted_password, type: String, default: ""
+  field :name, type: String
 
   index({ email: 1 }, unique: true)
+
+  validates :name, presence: true
+
+  def as_json(options = {})
+    super({ except: [:encrypted_password] }.merge(options))
+  end
 end

@@ -1,7 +1,7 @@
 require "rails_helper"
 
 RSpec.describe "Messages", type: :request do
-  let(:credentials) { { email: "user@example.com", password: "password123" } }
+  let(:credentials) { { email: "user@example.com", password: "password123", name: "Ada Lovelace" } }
   let!(:user) { User.create!(credentials) }
   let(:sender) { instance_double(TwilioSmsSender) }
 
@@ -45,7 +45,7 @@ RSpec.describe "Messages", type: :request do
     before do
       user.messages.create!(phone_number: "+18777804236", body: "First")
       user.messages.create!(phone_number: "+14155552671", body: "Second")
-      User.create!(email: "other@example.com", password: "password123").messages.create!(phone_number: "+18777804236", body: "Other")
+      User.create!(email: "other@example.com", password: "password123", name: "Other User").messages.create!(phone_number: "+18777804236", body: "Other")
     end
 
     it "lists only the current user's messages" do
