@@ -1,7 +1,7 @@
 @if (store.sendError(); as error) {
   <p class="error" role="alert">{{ error }}</p>
 }
-<form (ngSubmit)="send()">
+<form (submit)="send($event)">
   <textarea
     [formControl]="body"
     rows="1"

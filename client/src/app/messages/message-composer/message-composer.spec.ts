@@ -6,7 +6,10 @@ import { MessagesStore } from '../messages.store';
 import { MessageComposer } from './message-composer';
 
 describe('MessageComposer', () => {
-  it('sends the typed message to its phone number', async () => {
+  it.each([
+    ['pressing Enter', (element: HTMLElement) => element.querySelector('textarea')!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }))],
+    ['clicking send', (element: HTMLElement) => element.querySelector('button')!.click()],
+  ])('sends the typed message to its phone number by %s', async (_, send) => {
     TestBed.configureTestingModule({
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting(), MessagesStore],
     });
@@ -17,7 +20,8 @@ describe('MessageComposer', () => {
     const textarea: HTMLTextAreaElement = fixture.nativeElement.querySelector('textarea');
     textarea.value = 'Hello';
     textarea.dispatchEvent(new Event('input'));
-    textarea.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    await fixture.whenStable();
+    send(fixture.nativeElement);
 
     const request = TestBed.inject(HttpTestingController).expectOne('http://localhost:3000/messages');
     expect(request.request.body).toEqual({ message: { phone_number: '+18777804236', body: 'Hello' } });

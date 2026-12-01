@@ -1,7 +1,7 @@
 <div class="meta">
   <time [attr.datetime]="message().created_at">{{ message().created_at | date: 'medium' }}</time>
-  @if (message().status === 'failed') {
-    <span class="failed">Not sent</span>
+  @if (statusIcon(); as icon) {
+    <mat-icon [class.failed]="message().status === 'failed'">{{ icon }}</mat-icon>
   }
 </div>
 <p class="bubble">{{ message().body }}</p>

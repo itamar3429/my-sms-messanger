@@ -17,9 +17,11 @@ export class MessageComposer {
   protected readonly store = inject(MessagesStore);
   protected readonly body = inject(NonNullableFormBuilder).control('', Validators.required);
 
-  protected async send(event?: Event): Promise<void> {
-    event?.preventDefault();
+  protected async send(event: Event): Promise<void> {
+    event.preventDefault();
     if (this.body.invalid || this.store.sending()) return;
-    if (await this.store.sendMessage({ phone_number: this.phoneNumber(), body: this.body.value })) this.body.reset();
+    const body = this.body.value;
+    this.body.reset();
+    if (!(await this.store.sendMessage({ phone_number: this.phoneNumber(), body }))) this.body.setValue(body);
   }
 }

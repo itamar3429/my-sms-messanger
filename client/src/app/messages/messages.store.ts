@@ -84,21 +84,37 @@ export const MessagesStore = signalStore(
   })),
   withMethods(({ _http, ...store }) => ({
     async sendMessage(draft: MessageDraft): Promise<boolean> {
-      patchState(store, { sending: true, sendError: null });
-      try {
-        const message = await firstValueFrom(_http.post<Message>(messagesUrl, { message: draft }));
-        const phoneNumbers = store.phoneNumbers();
-        patchState(store, {
-          sending: false,
-          phoneNumbers: phoneNumbers.includes(message.phone_number) ? phoneNumbers : [message.phone_number, ...phoneNumbers],
-        });
-        if (store.selectedPhoneNumber() === message.phone_number) store.loadMessages(message.phone_number);
-        else await store.selectPhoneNumber(message.phone_number);
-        return true;
-      } catch (error) {
-        patchState(store, { sending: false, sendError: apiErrorMessage(error as HttpErrorResponse) });
-        return false;
+      const now = new Date().toISOString();
+      const pendingMessage: Message = {
+        ...draft,
+        _id: crypto.randomUUID(),
+        status: 'pending',
+        twilio_sid: null,
+        created_at: now,
+        updated_at: now,
+      };
+      const showsPending = draft.phone_number === store.selectedPhoneNumber();
+      patchState(store, {
+        sending: true,
+        sendError: null,
+        messages: showsPending ? [pendingMessage, ...store.messages()] : store.messages(),
+      });
+      const message = await firstValueFrom(_http.post<Message>(messagesUrl, { message: draft })).catch(
+        (response: HttpErrorResponse): Message | undefined => {
+          patchState(store, { sendError: apiErrorMessage(response) });
+          return response.error?.message;
+        },
+      );
+      const messages = store.messages().filter((existing) => existing !== pendingMessage);
+      const inSelectedChat = message && message.phone_number === store.selectedPhoneNumber();
+      patchState(store, { sending: false, messages: inSelectedChat ? [message, ...messages] : messages });
+      if (!message) return false;
+      const phoneNumbers = store.phoneNumbers();
+      if (!phoneNumbers.includes(message.phone_number)) {
+        patchState(store, { phoneNumbers: [message.phone_number, ...phoneNumbers] });
       }
+      if (!inSelectedChat) await store.selectPhoneNumber(message.phone_number);
+      return true;
     },
   })),
   withHooks({
