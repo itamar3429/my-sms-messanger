@@ -5,7 +5,7 @@ A small SMS messenger built for the City Hive home assignment. Users sign up, se
 - `client/`: Angular 22 single page app. See [client/README.md](client/README.md).
 - `server/`: Rails 8.1 API on MongoDB. See [server/README.md](server/README.md).
 
-Live demo: TODO (link). Deployment to AWS is described in [infra/README.md](infra/README.md).
+Live demo: [dodmk4wdw9xgf.cloudfront.net](https://dodmk4wdw9xgf.cloudfront.net). Deployment to AWS is described in [infra/README.md](infra/README.md).
 
 ## Features
 
