@@ -46,6 +46,16 @@ RSpec.describe "Auth", type: :request do
     expect(response).to have_http_status(:unauthorized)
   end
 
+  it "gives the session cookie a 7 day expiry" do
+    User.create!(credentials)
+
+    post "/api/auth/sign_in", params: { user: credentials.slice(:email, :password) }, as: :json
+
+    cookie = response.headers["Set-Cookie"]
+    expect(cookie).to match(/_city_hive_session=.*expires=/i)
+    expect(Time.httpdate(cookie[/expires=([^;]+)/i, 1])).to be_within(1.minute).of(7.days.from_now)
+  end
+
   it "rejects wrong credentials" do
     User.create!(credentials)
 
