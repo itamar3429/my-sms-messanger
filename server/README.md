@@ -16,7 +16,7 @@ Rails API for MySMS Messenger. It authenticates users, sends SMS through Twilio,
 ## Models
 
 - **`User`**: Devise (`database_authenticatable`, `registerable`, `validatable`), with `email`, `name` (required) and an optional `phone_number`.
-  - The phone number is the user's Twilio number and is used to route incoming messages to them.
+  - On registration, `phone_number` is set from `TWILIO_FROM_NUMBER` and normalized to E.164. Incoming messages to that number are stored for those users.
   - `has_many :messages`.
   - The JSON output leaves out `encrypted_password`.
 - **`Message`**: belongs to a user.
@@ -28,24 +28,24 @@ Rails API for MySMS Messenger. It authenticates users, sends SMS through Twilio,
 
 ## API
 
-All endpoints use JSON. The messages endpoints need a signed in session cookie.
+All endpoints use JSON. The app endpoints live under `/api`, next to `/webhooks` and `/cable`, so CloudFront can route them from one domain. The messages endpoints need a signed in session cookie.
 
 | Method | Path | Description |
 | --- | --- | --- |
-| POST | `/auth` | Sign up: `{ user: { name, email, password } }` |
-| POST | `/auth/sign_in` | Log in: `{ user: { email, password } }` |
-| DELETE | `/auth/sign_out` | Log out |
-| GET | `/auth/me` | Current user, or 401 |
-| GET | `/messages` | The user's messages, newest first. Optional `phone_number` filter. |
-| GET | `/messages/phone_numbers` | The user's phone numbers, most recently active first |
-| POST | `/messages` | Send an SMS: `{ message: { phone_number, body } }` |
+| POST | `/api/auth` | Sign up: `{ user: { name, email, password } }` |
+| POST | `/api/auth/sign_in` | Log in: `{ user: { email, password } }` |
+| DELETE | `/api/auth/sign_out` | Log out |
+| GET | `/api/auth/me` | Current user, or 401 |
+| GET | `/api/messages` | The user's messages, newest first. Optional `phone_number` filter. |
+| GET | `/api/messages/phone_numbers` | The user's phone numbers, most recently active first |
+| POST | `/api/messages` | Send an SMS: `{ message: { phone_number, body } }` |
 | POST | `/webhooks/twilio/message_status` | Twilio status callback. `delivered` updates the message. |
 | POST | `/webhooks/twilio/incoming_message` | Twilio incoming SMS. Stores a `received` message for the user with that Twilio number and replies with empty TwiML. |
 | GET | `/cable` | Action Cable. `MessagesChannel` streams `new_message` and `message_update` events to the signed in user. |
-| GET | `/health` | App and MongoDB status, used by the compose healthcheck |
+| GET | `/api/health` | App and MongoDB status, used by the compose healthcheck |
 | GET | `/up` | Rails health check |
 
-Devise also defines its other `registerable` routes under `/auth` (edit, update, cancel).
+Devise also defines its other `registerable` routes under `/api/auth` (edit, update, cancel).
 
 ### Error responses
 
@@ -65,7 +65,8 @@ Devise also defines its other `registerable` routes under `/auth` (edit, update,
 | Variable | Purpose |
 | --- | --- |
 | `RAILS_ENV`, `PORT`, `RAILS_MAX_THREADS` | Rails and Puma settings |
-| `MONGODB_URI` | Database for development and production |
+| `MONGODB_URI` | Database for development. In production it is built from `MONGO_USERNAME`, `MONGO_PASSWORD` and `MONGO_HOST` when not set. |
+| `APP_SECRET_ID` | Production only. Secrets Manager secret whose JSON keys are loaded into `ENV` at boot (`lib/app_secrets.rb`). Secret values win; missing or blank keys keep the existing `ENV`. |
 | `MONGODB_TEST_URI` | Database for RSpec |
 | `CLIENT_ORIGIN` | Allowed origin for CORS and Action Cable (default `http://localhost:4200`) |
 | `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN` | Twilio credentials |
@@ -73,6 +74,12 @@ Devise also defines its other `registerable` routes under `/auth` (edit, update,
 | `TWILIO_WEBHOOK_BASE_URL` | Public URL of the server (for example ngrok), used for status callbacks and signature checks |
 
 With Docker Compose these come from `server.env` in the repository root. See `server.env.example`.
+
+## Production
+
+- `Dockerfile` builds a production image without development and test gems. It runs a single Puma process on port 3000 (Action Cable uses the async adapter).
+- The API sits behind CloudFront. `assume_ssl` makes Rails treat requests as HTTPS, session cookies are `secure`, and `config.hosts` allows `.cloudfront.net` plus the host of `CLIENT_ORIGIN`.
+- See [../infra/README.md](../infra/README.md) for the AWS setup.
 
 ## Running locally
 

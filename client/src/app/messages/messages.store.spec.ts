@@ -43,7 +43,7 @@ describe('MessagesStore', () => {
     });
     store = TestBed.inject(MessagesStore);
     http = TestBed.inject(HttpTestingController);
-    http.expectOne('http://localhost:3000/messages/phone_numbers').flush(['+14155552671']);
+    http.expectOne('http://localhost:3000/api/messages/phone_numbers').flush(['+14155552671']);
   });
 
   it('selects the phone number from the query param and loads its messages', async () => {
@@ -51,14 +51,14 @@ describe('MessagesStore', () => {
     TestBed.tick();
 
     expect(store.selectedPhoneNumber()).toBe(phoneNumber);
-    http.expectOne(`http://localhost:3000/messages?phone_number=%2B18777804236`).flush([message]);
+    http.expectOne(`http://localhost:3000/api/messages?phone_number=%2B18777804236`).flush([message]);
     expect(store.messages()).toEqual([message]);
   });
 
   it('sends a message, adds its phone number and selects it', async () => {
     const sent = store.sendMessage({ phone_number: '+1 (877) 780-4236', body: 'Hello' });
 
-    const request = http.expectOne('http://localhost:3000/messages');
+    const request = http.expectOne('http://localhost:3000/api/messages');
     expect(request.request.body).toEqual({ message: { phone_number: '+1 (877) 780-4236', body: 'Hello' } });
     request.flush(message);
 
@@ -70,12 +70,12 @@ describe('MessagesStore', () => {
   it('shows a pending message in the selected chat and replaces it with the response', async () => {
     await TestBed.inject(Router).navigate([], { queryParams: { phone: phoneNumber } });
     TestBed.tick();
-    http.expectOne('http://localhost:3000/messages?phone_number=%2B18777804236').flush([]);
+    http.expectOne('http://localhost:3000/api/messages?phone_number=%2B18777804236').flush([]);
 
     const sent = store.sendMessage({ phone_number: phoneNumber, body: 'Hello' });
     expect(store.messages().map(({ body, status }) => ({ body, status }))).toEqual([{ body: 'Hello', status: 'pending' }]);
 
-    http.expectOne('http://localhost:3000/messages').flush(message);
+    http.expectOne('http://localhost:3000/api/messages').flush(message);
     await sent;
     expect(store.messages()).toEqual([message]);
     http.verify();
@@ -84,11 +84,11 @@ describe('MessagesStore', () => {
   it('removes the pending message and keeps the error when nothing was saved', async () => {
     await TestBed.inject(Router).navigate([], { queryParams: { phone: phoneNumber } });
     TestBed.tick();
-    http.expectOne('http://localhost:3000/messages?phone_number=%2B18777804236').flush([]);
+    http.expectOne('http://localhost:3000/api/messages?phone_number=%2B18777804236').flush([]);
 
     const sent = store.sendMessage({ phone_number: phoneNumber, body: 'Hello' });
     http
-      .expectOne('http://localhost:3000/messages')
+      .expectOne('http://localhost:3000/api/messages')
       .flush({ errors: { phone_number: ['is invalid'] } }, { status: 422, statusText: 'Unprocessable Content' });
 
     expect(await sent).toBe(false);
@@ -100,7 +100,7 @@ describe('MessagesStore', () => {
     const sent = store.sendMessage({ phone_number: phoneNumber, body: 'Hello' });
 
     http
-      .expectOne('http://localhost:3000/messages')
+      .expectOne('http://localhost:3000/api/messages')
       .flush({ error: 'Twilio is down', message: { ...message, status: 'failed' } }, { status: 502, statusText: 'Bad Gateway' });
 
     expect(await sent).toBe(true);
@@ -111,7 +111,7 @@ describe('MessagesStore', () => {
   it('keeps a send error from the dialog out of the chat', async () => {
     const sent = store.sendMessage({ phone_number: 'invalid', body: 'Hello' }, 'dialog');
     http
-      .expectOne('http://localhost:3000/messages')
+      .expectOne('http://localhost:3000/api/messages')
       .flush({ errors: { phone_number: ['is invalid'] } }, { status: 422, statusText: 'Unprocessable Content' });
     await sent;
 
@@ -121,7 +121,7 @@ describe('MessagesStore', () => {
 
   it('clears the send error when the selected phone number changes', async () => {
     const failed = store.sendMessage({ phone_number: phoneNumber, body: 'Hello' });
-    http.expectOne('http://localhost:3000/messages').flush({ error: 'Twilio is down' }, { status: 502, statusText: 'Bad Gateway' });
+    http.expectOne('http://localhost:3000/api/messages').flush({ error: 'Twilio is down' }, { status: 502, statusText: 'Bad Gateway' });
     await failed;
 
     await store.selectPhoneNumber('+14155552671');
@@ -132,7 +132,7 @@ describe('MessagesStore', () => {
 
   it('clears the send error when a new send starts', async () => {
     const failed = store.sendMessage({ phone_number: phoneNumber, body: 'Hello' });
-    http.expectOne('http://localhost:3000/messages').flush({ error: 'Twilio is down' }, { status: 502, statusText: 'Bad Gateway' });
+    http.expectOne('http://localhost:3000/api/messages').flush({ error: 'Twilio is down' }, { status: 502, statusText: 'Bad Gateway' });
     await failed;
 
     store.sendMessage({ phone_number: phoneNumber, body: 'Hello again' });
@@ -143,7 +143,7 @@ describe('MessagesStore', () => {
   it('adds an incoming message to the selected chat and moves its number to the top', async () => {
     await TestBed.inject(Router).navigate([], { queryParams: { phone: phoneNumber } });
     TestBed.tick();
-    http.expectOne('http://localhost:3000/messages?phone_number=%2B18777804236').flush([]);
+    http.expectOne('http://localhost:3000/api/messages?phone_number=%2B18777804236').flush([]);
 
     receive({ type: 'new_message', message });
 
@@ -166,7 +166,7 @@ describe('MessagesStore', () => {
   it('replaces an updated message in the selected chat', async () => {
     await TestBed.inject(Router).navigate([], { queryParams: { phone: phoneNumber } });
     TestBed.tick();
-    http.expectOne('http://localhost:3000/messages?phone_number=%2B18777804236').flush([message]);
+    http.expectOne('http://localhost:3000/api/messages?phone_number=%2B18777804236').flush([message]);
 
     receive({ type: 'message_update', message: { ...message, status: 'delivered' } });
 

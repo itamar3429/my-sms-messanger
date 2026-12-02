@@ -16,6 +16,8 @@ class User
   validates :name, presence: true
   validates :phone_number, presence: { message: "is invalid" }, if: -> { @phone_number_assigned }
 
+  before_validation :assign_configured_phone_number, on: :create
+
   def phone_number=(raw)
     if raw.blank?
       @phone_number_assigned = false
@@ -27,6 +29,12 @@ class User
   end
 
   def as_json(options = {})
-    super({ except: [:encrypted_password] }.merge(options))
+    super({ except: [ :encrypted_password ] }.merge(options))
+  end
+
+  private
+
+  def assign_configured_phone_number
+    self.phone_number = ENV["TWILIO_FROM_NUMBER"] unless @phone_number_assigned
   end
 end

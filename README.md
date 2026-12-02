@@ -5,7 +5,7 @@ A small SMS messenger built for the City Hive home assignment. Users sign up, se
 - `client/`: Angular 22 single page app. See [client/README.md](client/README.md).
 - `server/`: Rails 8.1 API on MongoDB. See [server/README.md](server/README.md).
 
-Live demo: TODO (link)
+Live demo: TODO (link). Deployment to AWS is described in [infra/README.md](infra/README.md).
 
 ## Features
 
@@ -38,6 +38,7 @@ Extras
 .
 ├── client/              Angular app
 ├── server/              Rails API
+├── infra/               AWS CDK app (Python) and deploy.sh
 ├── docker-compose.yml   mongodb, server, client
 ├── server.env.example   server settings template
 └── client.env.example   client settings template
@@ -56,7 +57,7 @@ Compose starts the services in this order:
 
 1. `mongodb`.
 2. `server`, once MongoDB is healthy.
-3. `client`, once `GET /health` on the server succeeds.
+3. `client`, once `GET /api/health` on the server succeeds.
 
 | Service | URL |
 | --- | --- |
@@ -89,7 +90,7 @@ The source folders are mounted into the containers and reload on change. After c
 
 | Variable | Purpose |
 | --- | --- |
-| `NG_APP_API_URL` | Server base URL. The client uses it for HTTP calls and Action Cable (`/cable`). |
+| `NG_APP_API_URL` | Server base URL. The client calls `{NG_APP_API_URL}/api/...` and Action Cable at `{NG_APP_API_URL}/cable`. In production it is empty, so the calls are relative. |
 
 The MongoDB credentials in compose default to `root` / `example`. You can override them with `MONGO_ROOT_USERNAME`, `MONGO_ROOT_PASSWORD` and `MONGO_DATABASE`, and the host ports with `MONGO_PORT`, `SERVER_PORT` and `CLIENT_PORT`.
 
@@ -108,15 +109,7 @@ Twilio has to reach the server from the internet for delivery receipts and repli
 2. Incoming messages: in the Twilio console, set "A message comes in" on your phone number (or the trial messaging webhook) to `POST {TWILIO_WEBHOOK_BASE_URL}/webhooks/twilio/incoming_message`.
 3. Delivery status: there is nothing to configure. The server sends `statusCallback` with every SMS, pointing to `{TWILIO_WEBHOOK_BASE_URL}/webhooks/twilio/message_status`.
 4. Both endpoints check the `X-Twilio-Signature` header against `TWILIO_AUTH_TOKEN` and the public URL, and reject anything else with 403.
-5. Replies are stored for the user whose `phone_number` equals the Twilio number the reply was sent to. Sign up does not ask for a phone number, so set it in the Rails console:
-
-```sh
-docker compose exec server bin/rails console
-```
-
-```ruby
-User.find_by(email: "you@example.com").update!(phone_number: "+1XXXXXXXXXX")
-```
+5. Registration sets each user's phone number from `TWILIO_FROM_NUMBER`. Replies to that number are stored for every user with that number.
 
 ## Running tests
 
@@ -145,3 +138,4 @@ npx ng test --watch=false
   - the chat header shows the phone number and its message count.
 - **Email as the username.** Devise authenticates by email, and the email is the login name.
 - **Action Cable with the async adapter.** It runs in development and production, so the app runs as a single process without Redis. With more than one server process, it would need a shared adapter such as Redis.
+- **One origin in production.** CloudFront serves the client and forwards `/api/*`, `/cable` and `/webhooks/*` to the API, so local development and production use the same paths.

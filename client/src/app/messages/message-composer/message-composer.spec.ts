@@ -42,7 +42,7 @@ describe('MessageComposer', () => {
     await type('Hello');
     send(fixture.nativeElement);
 
-    const request = TestBed.inject(HttpTestingController).expectOne('http://localhost:3000/messages');
+    const request = TestBed.inject(HttpTestingController).expectOne('http://localhost:3000/api/messages');
     expect(request.request.body).toEqual({ message: { phone_number: '+18777804236', body: 'Hello' } });
   });
 

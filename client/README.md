@@ -30,7 +30,7 @@ src/
 
 `user/`
 
-- `user.store.ts` (`UserStore`, root) holds the current user. It loads it at startup (`GET /auth/me`) and handles log in, sign up and log out.
+- `user.store.ts` (`UserStore`, root) holds the current user. It loads it at startup (`GET /api/auth/me`) and handles log in, sign up and log out.
 - `user.guards.ts`: `authenticatedGuard` protects the main page and `guestGuard` protects the login page.
 - `login-page`, `auth-form`: log in and sign up with name, email and password.
 - `user-header` is the top bar with the user's name and a log out button.
@@ -55,7 +55,7 @@ Responsive layout: `src/breakpoints.scss` defines `$small-screen` (up to 1024px)
 
 ## Configuration
 
-`API_URL` is a build time constant set through the `define` option in `angular.json`. Its default is `http://localhost:3000`. In Docker it comes from `NG_APP_API_URL` in `client.env`, which `Dockerfile.dev` passes to `ng serve --define`.
+`API_URL` is a build time constant set through the `define` option in `angular.json`. Its default is `http://localhost:3000`. In Docker it comes from `NG_APP_API_URL` in `client.env`, which `Dockerfile.dev` passes to `ng serve --define`. The client calls `{API_URL}/api/...` and Action Cable at `{API_URL}/cable`. In production `API_URL` is empty, so the calls are relative to the CloudFront domain.
 
 ## Commands
 
