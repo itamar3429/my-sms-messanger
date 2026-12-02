@@ -12,7 +12,7 @@ interface UserState {
   error: string | null;
 }
 
-const authUrl = `${API_URL}/auth`;
+const authUrl = `${API_URL}/api/auth`;
 
 export const UserStore = signalStore(
   { providedIn: 'root' },

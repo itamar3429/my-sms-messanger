@@ -37,6 +37,10 @@ Rails.application.configure do
   # Prevent health checks from clogging up the logs.
   config.silence_healthcheck_path = "/up"
 
+  config.hosts << ".cloudfront.net"
+  config.hosts << URI(ENV["CLIENT_ORIGIN"]).host if ENV["CLIENT_ORIGIN"].present?
+  config.host_authorization = { exclude: ->(request) { request.path == "/up" } }
+
   # Don't log any deprecations.
   config.active_support.report_deprecations = false
 

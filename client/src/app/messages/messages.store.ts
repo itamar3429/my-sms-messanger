@@ -34,7 +34,7 @@ const initialState: MessagesState = {
   dialogSendError: null,
 };
 
-const messagesUrl = `${API_URL}/messages`;
+const messagesUrl = `${API_URL}/api/messages`;
 
 function withPhoneNumberOnTop(phoneNumbers: string[], phoneNumber: string): string[] {
   return [phoneNumber, ...phoneNumbers.filter((existing) => existing !== phoneNumber)];

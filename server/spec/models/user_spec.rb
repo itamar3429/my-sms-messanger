@@ -17,6 +17,8 @@ RSpec.describe User do
   end
 
   it "allows a missing phone number" do
+    stub_const("ENV", ENV.to_h.merge("TWILIO_FROM_NUMBER" => ""))
+
     expect(User.create!(attrs).phone_number).to be_nil
   end
 end

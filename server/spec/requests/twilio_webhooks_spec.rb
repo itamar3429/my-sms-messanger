@@ -3,10 +3,10 @@ require "rails_helper"
 RSpec.describe "Twilio webhooks", type: :request do
   let(:user) { User.create!(email: "user@example.com", password: "password123", name: "Ada Lovelace", phone_number: "+18777804236") }
 
-  before { stub_const("ENV", ENV.to_h.merge("TWILIO_AUTH_TOKEN" => "test-token")) }
+  before { stub_const("ENV", ENV.to_h.merge("TWILIO_AUTH_TOKEN" => "test-token", "TWILIO_WEBHOOK_BASE_URL" => "https://example.test")) }
 
   def post_signed(path, params)
-    signature = Twilio::Security::RequestValidator.new("test-token").build_signature_for("http://www.example.com#{path}", params)
+    signature = Twilio::Security::RequestValidator.new("test-token").build_signature_for("https://example.test#{path}", params)
     post path, params: params, headers: { "X-Twilio-Signature" => signature }
   end
 
